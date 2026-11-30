@@ -1,0 +1,56 @@
+
+name: Practica macOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  comandos-macos:
+    runs-on: macos-15
+    steps:
+      - name: Informacion del sistema
+        run: |
+          echo "=== VERSION ==="
+          sw_vers
+          echo "=== KERNEL ==="
+          uname -a
+
+      - name: Red
+        run: |
+          ifconfig
+          netstat -nr
+          ping -c 4 8.8.8.8
+
+      - name: Usuarios y permisos
+        run: |
+          dscl . -list /Users
+          ls -la
+          who
+          last -5
+
+      - name: Procesos y servicios
+        run: |
+          ps aux | head -20
+          top -l 1 | head -20
+          launchctl list | head -20
+
+      - name: Discos
+        run: |
+          diskutil list
+          df -h
+
+      - name: Seguridad y firewall
+        run: |
+          networksetup -listallhardwareports
+          sudo -n pfctl -s info || true
+
+      - name: Supervisión
+        run: |
+          vm_stat
+          iostat -d -w 1 -c 2
+
+      - name: Respaldos y registros
+        run: |
+          rsync --version
+          crontab -l || true
+          log show --last 5m --style compact | head -20
